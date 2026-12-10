@@ -1,7 +1,7 @@
 /* =====================================================================
    api.js  —  SATU-SATUNYA file yang bersentuhan dengan data.
    Sekarang berisi VERSI MOCK (localStorage) supaya frontend bisa jalan sendiri.
-   BACKEND: ganti isi tiap fungsi dengan fetch() ke endpoint di api/ (lihat api/README.md).
+   BACKEND: ganti isi tiap fungsi dengan fetch() ke endpoint di server/api/ (lihat server/api/README.md).
    Nama fungsi, parameter, dan bentuk return JANGAN diubah agar frontend tetap jalan.
    ===================================================================== */
 const Api = {

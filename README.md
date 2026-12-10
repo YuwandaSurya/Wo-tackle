@@ -1,18 +1,38 @@
-# Kasir Toko Pancing — Frontend
+# Wo-Tackle
 
-Stack: PHP, MySQL, Laragon. Bagian ini = FRONTEND (sudah jalan dengan data dummy).
+Aplikasi kasir toko pancing dengan PHP dan MySQL. Antarmuka saat ini berjalan dalam mode demo menggunakan data di `localStorage`.
 
-## Cara jalankan
-1. Salin folder ini ke `C:\laragon\www\kasir-pancing\`
-2. Start Laragon, buka `http://localhost/kasir-pancing/` (demo login: admin / admin)
+## Menjalankan aplikasi
+
+1. Salin repositori ke `C:\laragon\www\kasir-pancing\`.
+2. Jalankan Laragon, lalu buka `http://localhost/kasir-pancing/client/`.
+3. Login demo: `admin` / `admin`.
 
 ## Struktur
+
+```text
+.github/
+  ISSUE_TEMPLATE/
+  workflows/
+client/
+  assets/
+  includes/
+  *.php
+  .env.example
+server/
+  api/README.md
+  .env.example
+docs/
+  database_schema.sql
+  test_matrix.md
+.gitignore
+LICENSE
+README.md
 ```
-login.php, kasir.php, produk.php, riwayat.php   halaman
-includes/   config.php (DEMO_MODE), header.php, footer.php
-assets/css/style.css
-assets/js/  api.js (LAPISAN DATA, diganti backend), common.js, kasir.js, produk.js, riwayat.js
-api/        README.md = kontrak endpoint (diisi backend)
-database/   schema.sql = usulan tabel
-```
-Tugas backend: baca `api/README.md`, import `database/schema.sql`, buat file di `api/`, lalu ganti `assets/js/api.js`.
+
+- `client/` berisi halaman PHP, aset, dan include untuk antarmuka kasir.
+- `server/api/README.md` menjelaskan kontrak endpoint yang perlu dibuat backend.
+- `docs/database_schema.sql` adalah usulan skema database.
+- `docs/test_matrix.md` berisi pemeriksaan manual fitur aplikasi.
+
+Untuk menyiapkan backend, ikuti `server/api/README.md`. API belum diimplementasikan; aplikasi tetap menggunakan data demo sampai backend disambungkan.

@@ -22,14 +22,15 @@ Catatan penting:
 4. Pakai prepared statement (PDO) untuk semua query.
 
 ## Cara menyambungkan
-1. Import `database/schema.sql` di phpMyAdmin (Laragon).
-2. Buat file API di folder `api/`.
-3. Di `assets/js/api.js`, ganti isi tiap fungsi `Api.*` dari versi mock menjadi `fetch('api/....php')`. Contoh:
+1. Salin `server/.env.example` menjadi `server/.env` dan isi konfigurasi database. Jangan commit file `.env`.
+2. Import `docs/database_schema.sql` di phpMyAdmin (Laragon).
+3. Buat file API di folder `server/api/`.
+4. Di `client/assets/js/api.js`, ganti isi tiap fungsi `Api.*` dari versi mock menjadi `fetch('../server/api/....php')`. Contoh:
    ```js
-   async getProduk(){ const r = await fetch('api/produk.php'); return r.json(); },
+   async getProduk(){ const r = await fetch('../server/api/produk.php'); return r.json(); },
    async login(u,p){
-     const r = await fetch('api/login.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+     const r = await fetch('../server/api/login.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
      return (await r.json()).success;
    },
    ```
-4. Di `includes/config.php` ubah `DEMO_MODE` menjadi `false` (mengaktifkan proteksi session PHP).
+5. Di `client/includes/config.php` ubah `DEMO_MODE` menjadi `false` (mengaktifkan proteksi session PHP).
