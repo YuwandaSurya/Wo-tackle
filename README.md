@@ -15,10 +15,16 @@ Aplikasi kasir toko pancing dengan PHP dan MySQL. Antarmuka saat ini berjalan da
   ISSUE_TEMPLATE/
   workflows/
 client/
-  assets/
-  includes/
-  *.php
-  .env.example
+assets/
+css/
+js/
+includes/
+src/
+assets
+components/
+pages/
+*.php
+.env.example
 server/
   api/README.md
   .env.example
