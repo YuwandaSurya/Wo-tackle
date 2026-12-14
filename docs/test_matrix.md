@@ -1,6 +1,6 @@
 # Test Matrix
 
-Pemeriksaan manual untuk aplikasi kasir pada mode demo.
+Dokumen ini berisi skenario pengujian manual untuk memeriksa fungsi utama aplikasi kasir pada mode demo, mulai dari login hingga riwayat transaksi.
 
 | Area | Skenario | Hasil yang diharapkan |
 |---|---|---|
