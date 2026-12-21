@@ -13,9 +13,4 @@ final class BackendHealthTest extends TestCase
         $this->assertFileExists('client/produk.php');
         $this->assertFileExists('server/api/README.md');
     }
-
-    public function testCiFailureCheck(): void
-    {
-        $this->assertTrue(false, 'Tes CI sengaja dibuat gagal');
-    }
 }
