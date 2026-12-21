@@ -1,0 +1,17 @@
+name: ci-server
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  server-structure-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pastikan struktur folder server tersedia
+        run: |
+          test -f server/.env.example
+          test -f server/api/README.md
+          echo "Struktur server valid: .env.example dan api/README.md ditemukan."
