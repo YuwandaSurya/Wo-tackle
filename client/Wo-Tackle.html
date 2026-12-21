@@ -63,6 +63,16 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}
 .struk{font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
 .struk .row{border-bottom:0;padding:2px 0}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+/* tambahan: pengadaan & retur */
+select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+.fl{display:grid;gap:4px;font-size:.8rem;color:var(--mut);align-content:start}
+.fl input,.fl select{color:var(--tx);font-size:1rem}
+.form.lebar{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.stat div{flex:1 1 140px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.stat b{display:block;font-size:1.3rem}
+.pill{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+@media(max-width:600px){nav{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -74,7 +84,9 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}
   <nav>
     <button data-v="kasir" class="on">Kasir</button>
     <button data-v="produk">Produk</button>
+    <button data-v="pengadaan">Pengadaan</button>
     <button data-v="stok">Stok</button>
+    <button data-v="retur">Retur</button>
     <button data-v="riwayat">Riwayat</button>
   </nav>
 </header>
@@ -125,6 +137,52 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}
   <h3>Transaksi pada tanggal ini</h3>
   <div class="scroll"><table><thead><tr><th>Kode Transaksi</th><th>Waktu</th><th>Item</th><th>Total</th><th>Metode</th></tr></thead><tbody id="tbR"></tbody></table></div>
   <p class="mut" id="kosongR">Belum ada transaksi pada tanggal ini.</p>
+ </div>
+</div>
+
+<!-- HALAMAN: PENGADAAN BARANG (stok baru dari supplier) -->
+<div id="v-pengadaan" class="hide">
+ <div class="card">
+  <h3>📦 Pengadaan Barang</h3>
+  <p class="mut">Catat stok baru dari supplier. Stok barang otomatis bertambah setelah disimpan.</p>
+  <form class="form lebar" onsubmit="return simpanPengadaan(event)">
+   <label class="fl">Supplier<input id="pgSup" placeholder="Nama supplier" required></label>
+   <label class="fl">Barang<select id="pgBrg" required></select></label>
+   <label class="fl">Jumlah masuk<input id="pgJml" type="number" min="1" step="1" placeholder="0" required></label>
+   <label class="fl">Tanggal barang masuk<input id="pgTgl" type="date" required></label>
+   <label class="fl">Catatan (opsional)<input id="pgCat" placeholder="No. surat jalan / keterangan"></label>
+   <button class="btn ok">Simpan Pengadaan</button>
+  </form>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="bar"><h3>Riwayat Pengadaan</h3><input id="cariPg" placeholder="Cari supplier / barang…" oninput="renderPengadaan()"></div>
+  <div class="stat"><div><span class="mut">Pengadaan bulan ini</span><b id="pgN">0</b></div><div><span class="mut">Unit masuk bulan ini</span><b id="pgU">0</b></div></div>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Tanggal masuk</th><th>Supplier</th><th>Barang</th><th>Jumlah</th><th>Catatan</th></tr></thead><tbody id="tbPg"></tbody></table></div>
+ </div>
+</div>
+
+<!-- HALAMAN: RETUR DARI CUSTOMER -->
+<div id="v-retur" class="hide">
+ <div class="card">
+  <h3>↩️ Retur dari Customer</h3>
+  <p class="mut">Catat barang yang dikembalikan customer beserta alasannya. Barang yang layak dijual kembali otomatis masuk ke stok.</p>
+  <form class="form lebar" onsubmit="return simpanRetur(event)">
+   <label class="fl">Tanggal retur<input id="rtTgl" type="date" required></label>
+   <label class="fl">Customer<input id="rtCus" placeholder="Nama customer" required></label>
+   <label class="fl">Barang<select id="rtBrg" required></select></label>
+   <label class="fl">Jumlah dikembalikan<input id="rtJml" type="number" min="1" step="1" placeholder="0" required></label>
+   <label class="fl">Alasan retur<select id="rtAls" onchange="$('rtKon').value=this.value==='Barang rusak / cacat'?'0':'1'" required>
+    <option value="" disabled selected>Pilih alasan…</option>
+    <option>Barang rusak / cacat</option><option>Salah barang / ukuran</option><option>Tidak sesuai deskripsi</option><option>Berubah pikiran</option><option>Lainnya</option></select></label>
+   <label class="fl">Kondisi barang<select id="rtKon"><option value="1">Layak dijual lagi (masuk stok)</option><option value="0">Rusak (tidak masuk stok)</option></select></label>
+   <label class="fl">Keterangan (opsional)<input id="rtKet" placeholder="Detail alasan / kode transaksi"></label>
+   <button class="btn ok">Simpan Retur</button>
+  </form>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="bar"><h3>Riwayat Retur</h3><input id="cariRt" placeholder="Cari customer / barang / alasan…" oninput="renderRetur()"></div>
+  <div class="stat"><div><span class="mut">Retur bulan ini</span><b id="rtN">0</b></div><div><span class="mut">Unit dikembalikan bulan ini</span><b id="rtU">0</b></div></div>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Tanggal</th><th>Customer</th><th>Barang</th><th>Jumlah</th><th>Alasan</th><th>Stok</th></tr></thead><tbody id="tbRt"></tbody></table></div>
  </div>
 </div>
 
@@ -179,6 +237,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}
 <script>
 /* ===== DATA: dimuat dari server (api.php) ===== */
 let produk=[];
+let pengadaan=[],retur=[];
 let cart=[],riwayat=[],logStok=[],editId=null,metode=null,trxAktif=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -208,12 +267,19 @@ async function demoApi(a,d){const S=dmuat(),G=m=>{throw new Error(m)},tgl=hariIn
   if(!p||!p.aktif)G("Ada produk yang tidak tersedia lagi.");if(p.stok<i.qty)G(`Stok "${p.nama}" tidak cukup (sisa ${p.stok}).`);
   tot+=p.harga*i.qty;return{id:p.id,nama:p.nama,harga:p.harga,qty:i.qty}});return[r,tot]};
  switch(a){
- case "data":return JSON.parse(JSON.stringify({ok:true,produk:S.produk,riwayat:S.riwayat,logStok:S.log,hari:tgl}));
+ case "data":return JSON.parse(JSON.stringify({ok:true,produk:S.produk,riwayat:S.riwayat,logStok:S.log,hari:tgl,pengadaan:S.pengadaan||[],retur:S.retur||[]}));
  case "produk_simpan":{if(!d.nama||!d.kode)G("Nama dan kode barang wajib diisi.");if(d.harga<0||d.stok<0)G("Harga dan stok tidak boleh negatif.");
   if(S.produk.some(p=>p.kode===d.kode&&p.id!==d.id))G("Kode barang sudah dipakai.");
   if(d.id){const p=S.produk.find(x=>x.id===d.id),sel=d.stok-p.stok;Object.assign(p,{nama:d.nama,kode:d.kode,harga:d.harga,stok:d.stok,gambar:d.gambar||null});if(sel)log(p,sel>0?"IN":"OUT",Math.abs(sel),"Koreksi stok")}
   else S.produk.push({id:S.seq++,nama:d.nama,kode:d.kode,harga:d.harga,stok:d.stok,aktif:true,dibuat:tgl,gambar:d.gambar||null});
   dsimpan();return{ok:true}}
+ case "pengadaan_simpan":{const p=S.produk.find(x=>x.id===d.id);if(!p||!p.aktif)G("Produk tidak ditemukan atau tidak aktif.");
+  if(!d.supplier)G("Nama supplier wajib diisi.");if(!(d.jml>0))G("Jumlah minimal 1.");if(!d.tgl)G("Tanggal barang masuk wajib diisi.");if(d.tgl>tgl)G("Tanggal barang masuk tidak boleh di masa depan.");
+  p.stok+=d.jml;log(p,"IN",d.jml,"Pengadaan: "+d.supplier);(S.pengadaan=S.pengadaan||[]).unshift({tgl:d.tgl,supplier:d.supplier,pid:p.id,nama:p.nama,jml:d.jml,catatan:d.catatan||""});dsimpan();return{ok:true}}
+ case "retur_simpan":{const p=S.produk.find(x=>x.id===d.id);if(!p)G("Produk tidak ditemukan.");
+  if(!d.customer)G("Nama customer wajib diisi.");if(!d.alasan)G("Alasan retur wajib dipilih.");if(!(d.jml>0))G("Jumlah minimal 1.");if(!d.tgl)G("Tanggal retur wajib diisi.");if(d.tgl>tgl)G("Tanggal retur tidak boleh di masa depan.");
+  if(d.layak){if(!p.aktif)G("Produk tidak aktif, tidak bisa dimasukkan kembali ke stok.");p.stok+=d.jml;log(p,"IN",d.jml,"Retur: "+d.customer)}
+  (S.retur=S.retur||[]).unshift({tgl:d.tgl,customer:d.customer,pid:p.id,nama:p.nama,jml:d.jml,alasan:d.alasan,ket:d.ket||"",layak:!!d.layak});dsimpan();return{ok:true}}
  case "produk_status":S.produk.find(x=>x.id===d.id).aktif=!!d.aktif;dsimpan();return{ok:true};
  case "produk_hapus":if(S.riwayat.some(t=>t.items.some(i=>i.id===d.id)))G("Produk sudah pernah terjual, tidak bisa dihapus. Gunakan Nonaktifkan.");
   S.produk=S.produk.filter(x=>x.id!==d.id);S.log=S.log.filter(l=>l.pid!==d.id);dsimpan();return{ok:true};
@@ -230,14 +296,14 @@ async function demoApi(a,d){const S=dmuat(),G=m=>{throw new Error(m)},tgl=hariIn
  }
  G("Aksi tidak dikenal.")}
 const api=(a,d)=>demoApi(a,d);
-async function muat(){const d=await api("data");produk=d.produk;riwayat=d.riwayat;logStok=d.logStok}
-function renderSemua(){renderKasir();renderProduk();renderStok();renderRiwayat();renderCart()}
+async function muat(){const d=await api("data");produk=d.produk;riwayat=d.riwayat;logStok=d.logStok;pengadaan=d.pengadaan||[];retur=d.retur||[]}
+function renderSemua(){renderKasir();renderProduk();renderStok();renderRiwayat();renderCart();renderPengadaan();renderRetur()}
 const segarkan=()=>muat().then(renderSemua).catch(()=>{});
 
 /* NAVIGASI (data dimuat ulang dari server tiap pindah halaman) */
 document.querySelectorAll("nav [data-v]").forEach(b=>b.onclick=async()=>{
  document.querySelectorAll("nav [data-v]").forEach(x=>x.classList.toggle("on",x===b));
- ["kasir","produk","stok","riwayat"].forEach(v=>$("v-"+v).classList.toggle("hide",v!==b.dataset.v));
+ ["kasir","produk","pengadaan","stok","retur","riwayat"].forEach(v=>$("v-"+v).classList.toggle("hide",v!==b.dataset.v));
  try{await muat()}catch(x){alert(x.message);return}
  renderSemua()});
 
@@ -346,6 +412,33 @@ function renderStok(){const d=$("tglStok").value||hariIni(),q=$("cariS").value.t
 function ubahTglStok(){otoStok=$("tglStok").value===hariIni();bukaId=null;renderStok()}
 function hariIniStok(){$("tglStok").value=hariIni();otoStok=true;bukaId=null;renderStok()}
 
+/* PENGADAAN BARANG & RETUR CUSTOMER */
+const tglPendek=s=>new Date(s+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+function isiPilihBarang(id){const el=$(id),v=el.value;
+ el.innerHTML='<option value="" disabled selected>Pilih barang…</option>'+produk.filter(p=>p.aktif).map(p=>`<option value="${p.id}">${esc(p.nama)} (stok ${p.stok})</option>`).join("");
+ if(v&&[...el.options].some(o=>o.value===v))el.value=v}
+const urutTgl=a=>a.slice().sort((x,y)=>y.tgl.localeCompare(x.tgl));
+function renderPengadaan(){isiPilihBarang("pgBrg");const q=$("cariPg").value.toLowerCase(),bln=hariIni().slice(0,7),B=pengadaan.filter(x=>x.tgl.slice(0,7)===bln);
+ $("pgN").textContent=B.length;$("pgU").textContent=B.reduce((s,x)=>s+x.jml,0);
+ const A=urutTgl(pengadaan).filter(x=>(x.supplier+" "+x.nama).toLowerCase().includes(q));
+ $("tbPg").innerHTML=A.map(x=>`<tr><td>${tglPendek(x.tgl)}</td><td>${esc(x.supplier)}</td><td>${esc(x.nama)}</td><td class="inn"><b>+${x.jml}</b></td><td class="mut">${esc(x.catatan)||"-"}</td></tr>`).join("")
+  ||'<tr><td colspan="5" class="mut">'+(pengadaan.length?"Data tidak ditemukan.":"Belum ada pengadaan barang.")+'</td></tr>'}
+async function simpanPengadaan(e){e.preventDefault();const f=e.target;
+ try{await api("pengadaan_simpan",{id:+$("pgBrg").value,supplier:$("pgSup").value.trim(),jml:parseInt($("pgJml").value),tgl:$("pgTgl").value,catatan:$("pgCat").value.trim()});
+  f.reset();$("pgTgl").value=hariIni();await muat();renderSemua()}
+ catch(x){alert(x.message)}
+ return false}
+function renderRetur(){isiPilihBarang("rtBrg");const q=$("cariRt").value.toLowerCase(),bln=hariIni().slice(0,7),B=retur.filter(x=>x.tgl.slice(0,7)===bln);
+ $("rtN").textContent=B.length;$("rtU").textContent=B.reduce((s,x)=>s+x.jml,0);
+ const A=urutTgl(retur).filter(x=>(x.customer+" "+x.nama+" "+x.alasan+" "+x.ket).toLowerCase().includes(q));
+ $("tbRt").innerHTML=A.map(x=>`<tr><td>${tglPendek(x.tgl)}</td><td>${esc(x.customer)}</td><td>${esc(x.nama)}</td><td><b>${x.jml}</b></td><td>${esc(x.alasan)}${x.ket?`<br><span class="mut">${esc(x.ket)}</span>`:""}</td><td><span class="pill ${x.layak?'inn':'outt'}">${x.layak?"Kembali ke stok":"Tidak masuk stok"}</span></td></tr>`).join("")
+  ||'<tr><td colspan="6" class="mut">'+(retur.length?"Data tidak ditemukan.":"Belum ada retur dari customer.")+'</td></tr>'}
+async function simpanRetur(e){e.preventDefault();const f=e.target;
+ try{await api("retur_simpan",{id:+$("rtBrg").value,customer:$("rtCus").value.trim(),jml:parseInt($("rtJml").value),tgl:$("rtTgl").value,alasan:$("rtAls").value,ket:$("rtKet").value.trim(),layak:$("rtKon").value==="1"});
+  f.reset();$("rtTgl").value=hariIni();await muat();renderSemua()}
+ catch(x){alert(x.message)}
+ return false}
+
 /* RIWAYAT (data dari api.php?aksi=data) */
 function ubahTglRiw(){otoRiw=$("tglRiw").value===hariIni();renderRiwayat()}
 function renderRiwayat(){const d=$("tglRiw").value||hariIni(),T=riwayat.filter(t=>t.tgl===d),tot=a=>a.reduce((s,t)=>s+t.total,0);
@@ -357,7 +450,7 @@ function renderRiwayat(){const d=$("tglRiw").value||hariIni(),T=riwayat.filter(t
  $("kosongR").classList.toggle("hide",T.length>0);
  $("tbR").innerHTML=T.map(t=>`<tr><td>${t.kode}</td><td>${t.waktu}</td><td>${t.items.map(i=>esc(i.nama)+" x"+i.qty).join(", ")}</td><td>${rp(t.total)}</td><td>${t.metode}</td></tr>`).join("")}
 /* tanggal otomatis berganti saat hari berganti (dicek tiap 30 detik) */
-$("tglStok").value=$("tglRiw").value=tglSkrg;
+$("tglStok").value=$("tglRiw").value=$("pgTgl").value=$("rtTgl").value=tglSkrg;
 setInterval(()=>{const h=hariIni();if(h===tglSkrg)return;tglSkrg=h;
  if(otoStok)$("tglStok").value=h;if(otoRiw)$("tglRiw").value=h;renderStok();renderRiwayat()},30000);
 (async function init(){renderCart();

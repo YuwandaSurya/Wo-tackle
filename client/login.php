@@ -17,9 +17,16 @@
 async function doLogin(e){
   e.preventDefault();
   const ok = await Api.login(document.getElementById('u').value, document.getElementById('p').value);
-  if (ok) location.href = 'kasir.php';
+  if (ok) location.href = 'Wo-Tackle.html';
   else document.getElementById('err').classList.remove('hide');
   return false;
 }
 </script>
+    <script src="src/components/common/Input.js"></script>
+    <script src="src/components/common/Button.js"></script>
+    <script src="src/utils/validateForm.js"></script>
+    <script src="src/utils/authStorage.js"></script>
+    <script src="src/api/auth.js"></script>
+    <script src="src/components/auth/LoginForm.js"></script>
+    <script src="src/pages/login.js"></script>
 </body></html>
