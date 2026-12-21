@@ -15,4 +15,3 @@ export function validateForm(email, password) {
   if (!isValidPassword(password)) return 'Kata sandi minimal 6 karakter!';
   return null;
 }
-
