@@ -6,12 +6,22 @@ on:
     branches: [main]
 
 jobs:
-  server-structure-check:
+  server-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Pastikan struktur folder server tersedia
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - name: Download PHPUnit PHAR
         run: |
-          test -f server/.env.example
-          test -f server/api/README.md
-          echo "Struktur server valid: .env.example dan api/README.md ditemukan."
+          wget -q -O phpunit.phar https://phar.phpunit.de/phpunit-10.phar
+          chmod +x phpunit.phar
+
+      - name: Run PHPUnit
+        run: php phpunit.phar tests/Unit
