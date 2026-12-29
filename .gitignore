@@ -4,6 +4,7 @@
 !.env.example
 
 # Dependencies and generated files
+*.sqlite
 /vendor/
 /node_modules/
 /coverage/
