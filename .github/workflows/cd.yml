@@ -1,0 +1,27 @@
+name: Continuous Deployment
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ✅ Ambil kode dari GitHub
+        uses: actions/checkout@v4
+
+      - name: 🟢 Pasang Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 📦 Pasang dependensi frontend
+        working-directory: ./client
+        run: npm ci
+
+      - name: 🔨 Bangun versi produksi
+        working-directory: ./client
+        env:
+          VITE_API_BASE_URL: https://GANTI-URL-BACKEND-KAMU.onrender.com/api
+        run: npm run build
